@@ -1,7 +1,7 @@
 {
-    "name": "@gilles-coudert/pure-xxx",
+    "name": "@gilles-coudert/pure-architecture-auth",
     "version": "0.0.1",
-    "description": "A TypeScript library XXX.",
+    "description": "A generic authentication layer for PureArchitecture supporting internal and external identity providers.",
     "private": false,
     "publishConfig": {
         "access": "public"
@@ -17,20 +17,24 @@
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/GillesCoudert/PureXXX.git"
+        "url": "git+https://github.com/GillesCoudert/PureArchitecture-Auth.git"
     },
     "keywords": [
         "PureFramework",
-        "PureXXX",
-        "Error Handling",
-        "Observability"
+        "PureArchitecture",
+        "Authentication",
+        "Clean Architecture",
+        "DDD",
+        "Identity Provider",
+        "Supabase",
+        "Auth0"
     ],
     "author": "Gilles Coudert <pure.framework@gmail.com>",
     "license": "MPL-2.0",
     "bugs": {
-        "url": "https://github.com/GillesCoudert/PureXXX/issues"
+        "url": "https://github.com/GillesCoudert/PureArchitecture-Auth/issues"
     },
-    "homepage": "https://github.com/GillesCoudert/PureXXX#readme",
+    "homepage": "https://github.com/GillesCoudert/PureArchitecture-Auth#readme",
     "devDependencies": {
         "@eslint/js": "^9.39.2",
         "@tsconfig/node24": "^24.0.4",
@@ -51,6 +55,9 @@
         "typescript-eslint": "^8.53.1"
     },
     "dependencies": {
+        "@gilles-coudert/pure-architecture": "^1.2.1",
+        "@gilles-coudert/pure-architecture-entities": "^1.0.2",
+        "@gilles-coudert/pure-trace": "^1.0.3",
         "zod": "^4.3.5"
     }
 }
