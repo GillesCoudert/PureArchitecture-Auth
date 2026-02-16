@@ -18,7 +18,8 @@ export type AuthenticateUserOutput = {
     refreshToken?: string;
     expiresAt: Date;
     isEmailVerified: boolean;
-    metadata?: Record<string, unknown>;
+    roles: string[];
+    permissions: string[];
 };
 
 /**

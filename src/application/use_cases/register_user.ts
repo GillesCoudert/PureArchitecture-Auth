@@ -1,8 +1,10 @@
-import { ResultAsync, Failure } from '@gilles-coudert/pure-trace';
-import { RegisterUserUseCase as RegisterUserUseCaseInterface, RegisterUserInput, RegisterUserOutput } from '../../application_boundary/register_user';
+import { ResultAsync } from '@gilles-coudert/pure-trace';
+import {
+    RegisterUserUseCase as RegisterUserUseCaseInterface,
+    RegisterUserInput,
+    RegisterUserOutput,
+} from '../../application_boundary/register_user';
 import { AuthenticationProvider } from '../../infrastructure_boundary/authentication_provider';
-import { Email } from '../../domain/value_objects/email';
-import { Password } from '../../domain/value_objects/password';
 
 /**
  * Use case for registering a new user.
@@ -21,40 +23,19 @@ export class RegisterUserUseCase implements RegisterUserUseCaseInterface {
      * @param {RegisterUserInput} input - The user registration data
      * @returns {ResultAsync<RegisterUserOutput>} The authentication result
      */
-    public execute(
-        input: RegisterUserInput,
-    ): ResultAsync<RegisterUserOutput> {
-        //>
-        //> > fr: Validation et création des Value Objects.
-        //> > en: Validation and creation of Value Objects.
-        //>
-        const emailResult = Email.create(input.email);
-        if (emailResult instanceof Failure) {
-            return ResultAsync.liftResult(emailResult);
-        }
-        const email = emailResult.value;
-
-        const passwordResult = Password.create(input.password);
-        if (passwordResult instanceof Failure) {
-            return ResultAsync.liftResult(passwordResult);
-        }
-        const password = passwordResult.value;
-
-        //>
-        //> > fr: Inscription via le provider.
-        //> > en: Registration via the provider.
-        //>
+    public execute(input: RegisterUserInput): ResultAsync<RegisterUserOutput> {
         return this.authenticationProvider
-            .signUp(email, password, input.metadata)
+            .signUp(input.email, input.password)
             .chainSuccess((authData) => {
                 const output: RegisterUserOutput = {
-                    userId: authData.userId.getValue(),
-                    email: authData.email.getValue(),
-                    accessToken: authData.accessToken.getValue(),
-                    refreshToken: authData.refreshToken?.getValue(),
+                    userId: authData.userId,
+                    email: authData.email,
+                    accessToken: authData.accessToken,
+                    refreshToken: authData.refreshToken,
                     expiresAt: authData.expiresAt,
                     isEmailVerified: authData.isEmailVerified,
-                    metadata: authData.metadata,
+                    roles: authData.roles,
+                    permissions: authData.permissions,
                 };
                 return ResultAsync.liftSuccess(output);
             });

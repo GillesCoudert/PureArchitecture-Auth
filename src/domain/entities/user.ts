@@ -1,40 +1,42 @@
 import { Result, Success, generateFailure } from '@gilles-coudert/pure-trace';
-import type { UpdatableEntity } from '@gilles-coudert/pure-architecture-entities/lib/domain/updatable_entity';
-import { Email } from '../value_objects/email';
-import { UserId } from '../value_objects/user_id';
+import type { Entity } from '@gilles-coudert/pure-architecture';
+import { Role } from '../value_objects/role';
+import { Permission } from '../value_objects/permission';
 
 /**
  * User entity properties.
  */
-export interface UserProps {
-    id: UserId;
-    email: Email;
+export interface UserProperties {
+    id: string;
+    email: string;
     isEmailVerified: boolean;
-    metadata?: Record<string, unknown>;
+    roles: Role[];
+    permissions: Permission[];
     createdAt: Date;
     updatedAt: Date;
 }
 
 /**
- * User entity representing an authenticated user in the system.
+ * User entity representing an authenticated user with roles and permissions.
  *
  * @class User
- * @implements {UpdatableEntity<string>}
+ * @implements {Entity<string>}
  */
-export class User implements UpdatableEntity<string> {
+export class User implements Entity<string> {
     public readonly id: string;
     public readonly createdAt: Date;
     public updatedAt: Date;
 
     private constructor(
-        private readonly userId: UserId,
-        private readonly email: Email,
-        private isEmailVerifiedValue: boolean,
-        private metadataValue: Record<string, unknown> | undefined,
+        id: string,
+        private readonly email: string,
+        private emailVerified: boolean,
+        private roles: Role[],
+        private permissions: Permission[],
         createdAt: Date,
         updatedAt: Date,
     ) {
-        this.id = userId.getValue();
+        this.id = id;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -42,18 +44,18 @@ export class User implements UpdatableEntity<string> {
     /**
      * Creates a new User instance.
      *
-     * @param {UserProps} props - The user properties
+     * @param {UserProperties} properties - The user properties
      * @returns {Result<User>} A Result containing the User instance or an error
      */
-    public static create(props: UserProps): Result<User> {
-        if (!props.id) {
+    public static create(properties: UserProperties): Result<User> {
+        if (!properties.id || properties.id.trim().length === 0) {
             return generateFailure({
                 type: 'processError',
                 code: 'missingUserId',
             });
         }
 
-        if (!props.email) {
+        if (!properties.email || properties.email.trim().length === 0) {
             return generateFailure({
                 type: 'processError',
                 code: 'missingEmail',
@@ -62,31 +64,23 @@ export class User implements UpdatableEntity<string> {
 
         return new Success(
             new User(
-                props.id,
-                props.email,
-                props.isEmailVerified,
-                props.metadata,
-                props.createdAt,
-                props.updatedAt,
+                properties.id,
+                properties.email,
+                properties.isEmailVerified,
+                properties.roles || [],
+                properties.permissions || [],
+                properties.createdAt,
+                properties.updatedAt,
             ),
         );
     }
 
     /**
-     * Gets the user ID.
-     *
-     * @returns {UserId} The user ID
-     */
-    public getId(): UserId {
-        return this.userId;
-    }
-
-    /**
      * Gets the user email.
      *
-     * @returns {Email} The email
+     * @returns {string} The email
      */
-    public getEmail(): Email {
+    public getEmail(): string {
         return this.email;
     }
 
@@ -96,34 +90,168 @@ export class User implements UpdatableEntity<string> {
      * @returns {boolean} True if email is verified
      */
     public isEmailVerified(): boolean {
-        return this.isEmailVerifiedValue;
+        return this.emailVerified;
     }
 
     /**
-     * Gets the user metadata.
+     * Gets the user roles.
      *
-     * @returns {Record<string, unknown> | undefined} The metadata
+     * @returns {Role[]} The roles
      */
-    public getMetadata(): Record<string, unknown> | undefined {
-        return this.metadataValue;
+    public getRoles(): Role[] {
+        return [...this.roles];
     }
 
     /**
-     * Gets the creation date.
+     * Gets the user permissions.
      *
-     * @returns {Date} The creation date
+     * @returns {Permission[]} The permissions
      */
-    public getCreatedAt(): Date {
-        return this.createdAt;
+    public getPermissions(): Permission[] {
+        return [...this.permissions];
     }
 
     /**
-     * Gets the last update date.
+     * Checks if the user has a specific role.
      *
-     * @returns {Date} The last update date
+     * @param {Role} role - The role to check
+     * @returns {boolean} True if the user has the role
      */
-    public getUpdatedAt(): Date {
-        return this.updatedAt;
+    public hasRole(role: Role): boolean {
+        return this.roles.some((r) => r.equals(role));
+    }
+
+    /**
+     * Checks if the user has a specific permission.
+     * Supports wildcard permissions.
+     *
+     * @param {Permission} permission - The permission to check
+     * @returns {boolean} True if the user has the permission
+     */
+    public hasPermission(permission: Permission): boolean {
+        return this.permissions.some(
+            (p) => p.equals(permission) || permission.matchesWildcard(p),
+        );
+    }
+
+    /**
+     * Checks if the user has any of the specified roles.
+     *
+     * @param {Role[]} roles - The roles to check
+     * @returns {boolean} True if the user has at least one of the roles
+     */
+    public hasAnyRole(roles: Role[]): boolean {
+        return roles.some((role) => this.hasRole(role));
+    }
+
+    /**
+     * Checks if the user has all of the specified roles.
+     *
+     * @param {Role[]} roles - The roles to check
+     * @returns {boolean} True if the user has all of the roles
+     */
+    public hasAllRoles(roles: Role[]): boolean {
+        return roles.every((role) => this.hasRole(role));
+    }
+
+    /**
+     * Checks if the user has any of the specified permissions.
+     *
+     * @param {Permission[]} permissions - The permissions to check
+     * @returns {boolean} True if the user has at least one of the permissions
+     */
+    public hasAnyPermission(permissions: Permission[]): boolean {
+        return permissions.some((permission) => this.hasPermission(permission));
+    }
+
+    /**
+     * Checks if the user has all of the specified permissions.
+     *
+     * @param {Permission[]} permissions - The permissions to check
+     * @returns {boolean} True if the user has all of the permissions
+     */
+    public hasAllPermissions(permissions: Permission[]): boolean {
+        return permissions.every((permission) =>
+            this.hasPermission(permission),
+        );
+    }
+
+    /**
+     * Adds a role to the user.
+     *
+     * @param {Role} role - The role to add
+     * @returns {Result<void>} A Result indicating success or failure
+     */
+    public addRole(role: Role): Result<void> {
+        if (this.hasRole(role)) {
+            return generateFailure({
+                type: 'processError',
+                code: 'roleAlreadyExists',
+            });
+        }
+
+        this.roles.push(role);
+        this.updatedAt = new Date();
+        return new Success(undefined);
+    }
+
+    /**
+     * Removes a role from the user.
+     *
+     * @param {Role} role - The role to remove
+     * @returns {Result<void>} A Result indicating success or failure
+     */
+    public removeRole(role: Role): Result<void> {
+        if (!this.hasRole(role)) {
+            return generateFailure({
+                type: 'processError',
+                code: 'roleNotFound',
+            });
+        }
+
+        this.roles = this.roles.filter((r) => !r.equals(role));
+        this.updatedAt = new Date();
+        return new Success(undefined);
+    }
+
+    /**
+     * Adds a permission to the user.
+     *
+     * @param {Permission} permission - The permission to add
+     * @returns {Result<void>} A Result indicating success or failure
+     */
+    public addPermission(permission: Permission): Result<void> {
+        if (this.hasPermission(permission)) {
+            return generateFailure({
+                type: 'processError',
+                code: 'permissionAlreadyExists',
+            });
+        }
+
+        this.permissions.push(permission);
+        this.updatedAt = new Date();
+        return new Success(undefined);
+    }
+
+    /**
+     * Removes a permission from the user.
+     *
+     * @param {Permission} permission - The permission to remove
+     * @returns {Result<void>} A Result indicating success or failure
+     */
+    public removePermission(permission: Permission): Result<void> {
+        if (!this.hasPermission(permission)) {
+            return generateFailure({
+                type: 'processError',
+                code: 'permissionNotFound',
+            });
+        }
+
+        this.permissions = this.permissions.filter(
+            (p) => !p.equals(permission),
+        );
+        this.updatedAt = new Date();
+        return new Success(undefined);
     }
 
     /**
@@ -132,19 +260,7 @@ export class User implements UpdatableEntity<string> {
      * @returns {Result<void>} A Result indicating success or failure
      */
     public verifyEmail(): Result<void> {
-        this.isEmailVerifiedValue = true;
-        this.updatedAt = new Date();
-        return new Success(undefined);
-    }
-
-    /**
-     * Updates the user metadata.
-     *
-     * @param {Record<string, unknown>} metadata - The new metadata
-     * @returns {Result<void>} A Result indicating success or failure
-     */
-    public updateMetadata(metadata: Record<string, unknown>): Result<void> {
-        this.metadataValue = { ...this.metadataValue, ...metadata };
+        this.emailVerified = true;
         this.updatedAt = new Date();
         return new Success(undefined);
     }

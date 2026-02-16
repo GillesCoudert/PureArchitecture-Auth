@@ -1,17 +1,14 @@
 import { ResultAsync } from '@gilles-coudert/pure-trace';
-import { Email } from '../domain/value_objects/email';
-import { Password } from '../domain/value_objects/password';
-import { Token } from '../domain/value_objects/token';
-import { UserId } from '../domain/value_objects/user_id';
 
 /**
  * User information from the authentication provider.
  */
 export interface UserInfo {
-    userId: UserId;
-    email: Email;
+    userId: string;
+    email: string;
     isEmailVerified: boolean;
-    metadata?: Record<string, unknown>;
+    roles: string[];
+    permissions: string[];
     createdAt: Date;
     updatedAt: Date;
 }
@@ -20,13 +17,14 @@ export interface UserInfo {
  * Authentication result containing tokens and user information.
  */
 export interface AuthenticationResult {
-    userId: UserId;
-    email: Email;
-    accessToken: Token;
-    refreshToken?: Token;
+    userId: string;
+    email: string;
+    accessToken: string;
+    refreshToken?: string;
     expiresAt: Date;
     isEmailVerified: boolean;
-    metadata?: Record<string, unknown>;
+    roles: string[];
+    permissions: string[];
 }
 
 /**
@@ -40,72 +38,124 @@ export interface AuthenticationProvider {
     /**
      * Authenticates a user with email and password.
      *
-     * @param {Email} email - The user email
-     * @param {Password} password - The user password
+     * @param {string} email - The user email
+     * @param {string} password - The user password
      * @returns {ResultAsync<AuthenticationResult>} The authentication result
      */
-    signIn(email: Email, password: Password): ResultAsync<AuthenticationResult>;
+    signIn(email: string, password: string): ResultAsync<AuthenticationResult>;
 
     /**
      * Registers a new user with email and password.
      *
-     * @param {Email} email - The user email
-     * @param {Password} password - The user password
-     * @param {Record<string, unknown>} [metadata] - Optional user metadata
-     * @returns {ResultAsync<AuthenticationResult>} The authentication result
+     * @param {string} email - User email
+     * @param {string} password - User password
+     * @returns {ResultAsync<AuthenticationResult>} A ResultAsync containing authentication data or an error
      */
-    signUp(
-        email: Email,
-        password: Password,
-        metadata?: Record<string, unknown>,
-    ): ResultAsync<AuthenticationResult>;
+    signUp(email: string, password: string): ResultAsync<AuthenticationResult>;
 
     /**
      * Signs out a user and invalidates their session.
      *
-     * @param {Token} accessToken - The access token to invalidate
+     * @param {string} accessToken - The access token to invalidate
      * @returns {ResultAsync<void>} A ResultAsync indicating success or failure
      */
-    signOut(accessToken: Token): ResultAsync<void>;
+    signOut(accessToken: string): ResultAsync<void>;
 
     /**
      * Refreshes an access token using a refresh token.
      *
-     * @param {Token} refreshToken - The refresh token
+     * @param {string} refreshToken - The refresh token
      * @returns {ResultAsync<AuthenticationResult>} The new authentication result
      */
-    refreshSession(refreshToken: Token): ResultAsync<AuthenticationResult>;
+    refreshSession(refreshToken: string): ResultAsync<AuthenticationResult>;
 
     /**
      * Validates an access token.
      *
-     * @param {Token} accessToken - The access token to validate
+     * @param {string} accessToken - The access token to validate
      * @returns {ResultAsync<UserInfo>} The user information if the token is valid
      */
-    validateAccessToken(accessToken: Token): ResultAsync<UserInfo>;
+    validateAccessToken(accessToken: string): ResultAsync<UserInfo>;
 
     /**
      * Sends a password reset email.
      *
-     * @param {Email} email - The user email
+     * @param {string} email - The user email
      * @returns {ResultAsync<void>} A ResultAsync indicating success or failure
      */
-    requestPasswordReset(email: Email): ResultAsync<void>;
+    requestPasswordReset(email: string): ResultAsync<void>;
 
     /**
      * Resets a user's password using a reset token.
      *
-     * @param {Token} resetToken - The password reset token
-     * @param {Password} newPassword - The new password
+     * @param {string} resetToken - The password reset token
+     * @param {string} newPassword - The new password
+    /**
+     * Resets a user's password using a reset token.
+     *
+     * @param {string} resetToken - The password reset token
+     * @param {string} newPassword - The new password
      * @returns {ResultAsync<void>} A ResultAsync indicating success or failure
      */
-    resetPassword(resetToken: Token, newPassword: Password): ResultAsync<void>;
+    resetPassword(resetToken: string, newPassword: string): ResultAsync<void>;
 
     /**
      * Verifies a user's email using a verification token.
      *
-     * @param {Token} verificationToken - The email verification token
+     * @param {string} verificationToken - The email verification token
      * @returns {ResultAsync<UserInfo>} The user information if verification is successful
      */
-    verifyEmail(verificationToken: Token): ResultAsync<UserInfo>;
+    verifyEmail(verificationToken: string): ResultAsync<UserInfo>;
+
+    /**
+     * Gets the roles for a specific user.
+     *
+     * @param {string} userId - The user ID
+     * @returns {ResultAsync<string[]>} The list of role names
+     */
+    getUserRoles(userId: string): ResultAsync<string[]>;
+
+    /**
+     * Gets the permissions for a specific user.
+     *
+     * @param {string} userId - The user ID
+     * @returns {ResultAsync<string[]>} The list of permissions
+     */
+    getUserPermissions(userId: string): ResultAsync<string[]>;
+
+    /**
+     * Assigns a role to a user.
+     *
+     * @param {string} userId - The user ID
+     * @param {string} role - The role name to assign
+     * @returns {ResultAsync<void>} A ResultAsync indicating success or failure
+     */
+    assignRole(userId: string, role: string): ResultAsync<void>;
+
+    /**
+     * Removes a role from a user.
+     *
+     * @param {string} userId - The user ID
+     * @param {string} role - The role name to remove
+     * @returns {ResultAsync<void>} A ResultAsync indicating success or failure
+     */
+    removeRole(userId: string, role: string): ResultAsync<void>;
+
+    /**
+     * Assigns a permission to a user.
+     *
+     * @param {string} userId - The user ID
+     * @param {string} permission - The permission to assign (format: resource:action)
+     * @returns {ResultAsync<void>} A ResultAsync indicating success or failure
+     */
+    assignPermission(userId: string, permission: string): ResultAsync<void>;
+
+    /**
+     * Removes a permission from a user.
+     *
+     * @param {string} userId - The user ID
+     * @param {string} permission - The permission to remove
+     * @returns {ResultAsync<void>} A ResultAsync indicating success or failure
+     */
+    removePermission(userId: string, permission: string): ResultAsync<void>;
 }

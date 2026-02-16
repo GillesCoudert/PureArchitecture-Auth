@@ -1,13 +1,17 @@
+import {
+    PureParameters,
+    PureUseCase,
+    Requester,
+} from '@gilles-coudert/pure-architecture';
 import { ResultAsync } from '@gilles-coudert/pure-trace';
 
 /**
  * Input type for RegisterUserUseCase (use case boundary, not DTO)
  */
-export type RegisterUserInput = {
+export interface RegisterUserInput extends PureParameters<Requester> {
     email: string;
     password: string;
-    metadata?: Record<string, unknown>;
-};
+}
 
 /**
  * Output type for RegisterUserUseCase (use case boundary, not DTO)
@@ -19,7 +23,8 @@ export type RegisterUserOutput = {
     refreshToken?: string;
     expiresAt: Date;
     isEmailVerified: boolean;
-    metadata?: Record<string, unknown>;
+    roles: string[];
+    permissions: string[];
 };
 
 /**
@@ -27,7 +32,10 @@ export type RegisterUserOutput = {
  *
  * @interface RegisterUserUseCase
  */
-export interface RegisterUserUseCase {
+export interface RegisterUserUseCase extends PureUseCase<
+    Requester,
+    RegisterUserOutput
+> {
     /**
      * Registers a new user.
      *

@@ -14,7 +14,8 @@ export type ValidateSessionOutput = {
     userId: string;
     email: string;
     isEmailVerified: boolean;
-    metadata?: Record<string, unknown>;
+    roles: string[];
+    permissions: string[];
     createdAt: Date;
     updatedAt: Date;
 };

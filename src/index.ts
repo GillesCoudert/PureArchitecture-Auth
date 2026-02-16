@@ -14,10 +14,8 @@ export type { Error as PureError } from '@gilles-coudert/pure-trace';
 //>────────────────────────────────────────────────────────────────────────<
 //> en: Domain Layer - Value Objects                                        <
 //>────────────────────────────────────────────────────────────────────────<
-export { Email } from './domain/value_objects/email';
-export { Password } from './domain/value_objects/password';
-export { Token } from './domain/value_objects/token';
-export { UserId } from './domain/value_objects/user_id';
+export { Role } from './domain/value_objects/role';
+export { Permission } from './domain/value_objects/permission';
 
 //>──────────────────────────────────────────────────────────────────────────────<
 //> fr: Domain Layer - Entities                                                  <
@@ -25,7 +23,7 @@ export { UserId } from './domain/value_objects/user_id';
 //>────────────────────────────────────────────────────────────────────────<
 //> en: Domain Layer - Entities                                             <
 //>────────────────────────────────────────────────────────────────────────<
-export { User, type UserProps } from './domain/entities/user';
+export { User, type UserProperties } from './domain/entities/user';
 
 //>──────────────────────────────────────────────────────────────────────────────<
 //> fr: Infrastructure Boundary - Interfaces                                     <
@@ -60,6 +58,11 @@ export { type ValidateSessionUseCase } from './application_boundary/validate_ses
 export { type RequestPasswordResetUseCase } from './application_boundary/request_password_reset';
 export { type ResetPasswordUseCase } from './application_boundary/reset_password';
 export { type VerifyEmailUseCase } from './application_boundary/verify_email';
+export { type AssignRoleUseCase } from './application_boundary/assign_role';
+export { type RemoveRoleUseCase } from './application_boundary/remove_role';
+export { type AssignPermissionUseCase } from './application_boundary/assign_permission';
+export { type RemovePermissionUseCase } from './application_boundary/remove_permission';
+export { type CheckPermissionUseCase } from './application_boundary/check_permission';
 
 //>──────────────────────────────────────────────────────────────────────────────<
 //> fr: Application Layer - Use Case Implementations                             <
@@ -75,3 +78,8 @@ export { ValidateSessionUseCase as ValidateSessionUseCaseImpl } from './applicat
 export { RequestPasswordResetUseCase as RequestPasswordResetUseCaseImpl } from './application/use_cases/request_password_reset';
 export { ResetPasswordUseCase as ResetPasswordUseCaseImpl } from './application/use_cases/reset_password';
 export { VerifyEmailUseCase as VerifyEmailUseCaseImpl } from './application/use_cases/verify_email';
+export { AssignRoleUseCase as AssignRoleUseCaseImpl } from './application/use_cases/assign_role';
+export { RemoveRoleUseCase as RemoveRoleUseCaseImpl } from './application/use_cases/remove_role';
+export { AssignPermissionUseCase as AssignPermissionUseCaseImpl } from './application/use_cases/assign_permission';
+export { RemovePermissionUseCase as RemovePermissionUseCaseImpl } from './application/use_cases/remove_permission';
+export { CheckPermissionUseCase as CheckPermissionUseCaseImpl } from './application/use_cases/check_permission';
